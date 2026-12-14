@@ -8,51 +8,87 @@ namespace ConsoleApp1
 {
     class Program
     {
-        static void Main()
+        static void PrintArray(int[] array)
         {
-            Console.Write("Введите количество групп n: ");
-            int n = int.Parse(Console.ReadLine());
-
-            Console.Write("Введите количество студентов m: ");
-            int m = int.Parse(Console.ReadLine());
-
-            Console.Write("Введите количество экзаменов k: ");
-            int k = int.Parse(Console.ReadLine());
-
-            double bestAverage = -1;
-            int bestGroup = 0;
-
-            for (int i = 1; i <= n; i++)
+            foreach (int element in array)
             {
-                int sum = 0;
-
-                Console.WriteLine("Группа " + i);
-
-                for (int j = 1; j <= m; j++)
-                {
-                    Console.WriteLine("Студент " + j);
-
-                    for (int p = 1; p <= k; p++)
-                    {
-                        Console.Write("Введите оценку за экзамен: ");
-                        int grade = int.Parse(Console.ReadLine());
-
-                        sum += grade;
-                    }
-                }
-                double average = (double)sum / (m * k);
-                Console.WriteLine("Средний балл группы " + i + ": " + average);
-
-                if (average > bestAverage)
-
-                {
-                    bestAverage = average;
-                    bestGroup = i;
-                }
+                Console.Write(element + ", ");
             }
 
-            Console.WriteLine("Лучшая группа: " + bestGroup);
-            Console.WriteLine("Её средний балл: " + bestAverage);
+            Console.WriteLine();
+        }
+
+        static void ChangeArray(int[] array, int k)
+        {
+            for (int i = 0; i < array.Length; i++)
+            {
+                array[i] = ((array[i] + k) % 10 + 10) % 10;
+            }
+        }
+
+        static int SumArray(int[] array)
+        {
+            int sum = 0;
+
+            for (int i = 0; i < array.Length; i++)
+            {
+                sum += array[i] % 10;
+            }
+
+            return sum;
+        }
+
+        static void SwapElements(int[] array)
+        {
+            for (int i = 0; i < array.Length - 1; i += 2)
+            {
+                int temp = array[i];
+                array[i] = array[i + 1];
+                array[i + 1] = temp;
+            }
+        }
+
+        static void Main()
+        {
+            Console.Write("Введите положительное число n: ");
+            ulong n = ulong.Parse(Console.ReadLine());
+
+            int count = 0;
+            ulong temp = n;
+
+            while (temp > 0)
+            {
+                count++;
+                temp /= 10;
+            }
+
+            int[] array = new int[count];
+
+            for (int i = 0; i < count; i++)
+            {
+                array[i] = (int)(n % 10);
+                n /= 10;
+            }
+
+            Console.WriteLine("\nИсходный массив:");
+            PrintArray(array);
+
+            Console.Write("\nВведите k: ");
+            int k = int.Parse(Console.ReadLine());
+
+            ChangeArray(array, k);
+
+            Console.WriteLine("Массив после изменения:");
+            PrintArray(array);
+
+            int sum = SumArray(array);
+
+            Console.WriteLine("Сумма элементов по модулю 10: " + sum);
+
+            SwapElements(array);
+
+            Console.WriteLine("Массив после перестановки:");
+            PrintArray(array);
         }
     }
 }
