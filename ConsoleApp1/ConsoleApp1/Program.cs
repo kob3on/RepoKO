@@ -8,87 +8,115 @@ namespace ConsoleApp1
 {
     class Program
     {
-        static void PrintArray(int[] array)
+        static void PrintArray(int[,] array)
         {
-            foreach (int element in array)
+            for (int i = 0; i < array.GetLength(0); i++)
             {
-                Console.Write(element + ", ");
-            }
+                for (int j = 0; j < array.GetLength(1); j++)
+                {
+                    Console.Write($"{array[i, j],5}");
+                }
 
-            Console.WriteLine();
-        }
-
-        static void ChangeArray(int[] array, int k)
-        {
-            for (int i = 0; i < array.Length; i++)
-            {
-                array[i] = ((array[i] + k) % 10 + 10) % 10;
+                Console.WriteLine();
             }
         }
 
-        static int SumArray(int[] array)
+        static bool FindElement(int[,] array, int number, out int row, out int column)
         {
-            int sum = 0;
-
-            for (int i = 0; i < array.Length; i++)
+            for (int i = 0; i < array.GetLength(0); i++)
             {
-                sum += array[i] % 10;
+                for (int j = 0; j < array.GetLength(1); j++)
+                {
+                    if (array[i, j] > number)
+                    {
+                        row = i;
+                        column = j;
+                        return true;
+                    }
+                }
             }
 
-            return sum;
+            row = -1;
+            column = -1;
+            return false;
         }
 
-        static void SwapElements(int[] array)
+        static double[] AverageColumns(int[,] array)
         {
-            for (int i = 0; i < array.Length - 1; i += 2)
+            int rows = array.GetLength(0);
+            int columns = array.GetLength(1);
+
+            double[] averages = new double[columns];
+
+            for (int j = 0; j < columns; j++)
             {
-                int temp = array[i];
-                array[i] = array[i + 1];
-                array[i + 1] = temp;
+                int sum = 0;
+
+                for (int i = 0; i < rows; i++)
+                {
+                    sum += array[i, j];
+                }
+
+                averages[j] = (double)sum / rows;
             }
+
+            return averages;
         }
 
         static void Main()
         {
-            Console.Write("Введите положительное число n: ");
-            ulong n = ulong.Parse(Console.ReadLine());
+            Console.Write("Введите количество строк m (от 5 до 20): ");
+            int m = int.Parse(Console.ReadLine());
 
-            int count = 0;
-            ulong temp = n;
+            Console.Write("Введите количество столбцов n (от 5 до 20): ");
+            int n = int.Parse(Console.ReadLine());
 
-            while (temp > 0)
+            if (m < 5 || m > 20 || n < 5 || n > 20)
             {
-                count++;
-                temp /= 10;
+                Console.WriteLine("Размеры должны быть от 5 до 20.");
+                return;
             }
 
-            int[] array = new int[count];
+            int[,] array = new int[m, n];
 
-            for (int i = 0; i < count; i++)
+            Random random = new Random();
+
+            for (int i = 0; i < m; i++)
             {
-                array[i] = (int)(n % 10);
-                n /= 10;
+                for (int j = 0; j < n; j++)
+                {
+                    array[i, j] = random.Next(0, 100);
+                }
             }
 
             Console.WriteLine("\nИсходный массив:");
             PrintArray(array);
 
-            Console.Write("\nВведите k: ");
-            int k = int.Parse(Console.ReadLine());
+            Console.Write("\nВведите число для поиска элементов больше него: ");
+            int number = int.Parse(Console.ReadLine());
 
-            ChangeArray(array, k);
+            int row, column;
 
-            Console.WriteLine("Массив после изменения:");
-            PrintArray(array);
+            if (FindElement(array, number, out row, out column))
+            {
+                Console.WriteLine("Такой элемент найден!");
+                Console.WriteLine("Индекс строки: " + row);
+                Console.WriteLine("Индекс столбца: " + column);
+                Console.WriteLine("Значение элемента: " + array[row, column]);
+            }
+            else
+            {
+                Console.WriteLine("Элементов больше заданного числа нет.");
+            }
 
-            int sum = SumArray(array);
+            double[] averages = AverageColumns(array);
 
-            Console.WriteLine("Сумма элементов по модулю 10: " + sum);
+            Console.WriteLine("\nСредние арифметические столбцов:");
 
-            SwapElements(array);
-
-            Console.WriteLine("Массив после перестановки:");
-            PrintArray(array);
+            for (int j = 0; j < averages.Length; j++)
+            {
+                Console.WriteLine("Столбец " + j + ": " + averages[j].ToString("F2"));
+            }
         }
     }
 }
